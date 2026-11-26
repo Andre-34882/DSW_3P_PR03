@@ -3,6 +3,8 @@ using DSW_3P_PR03.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using DSW_3P_PR03.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -100,8 +102,16 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddAuthorization();
-builder.Services.AddSingleton<IPersonajeRepository, PersonajeJsonRepository>();
+builder.Services.AddScoped<IPersonajeRepository, PersonajeSqlRepository>();
 builder.Services.AddScoped<IPersonajeService, PersonajeService>();
+
+
+var connectionString =
+    builder.Configuration.GetConnectionString("SqlServerConnection")
+    ?? throw new InvalidOperationException("Falta la cadena de conexión.");
+
+builder.Services.AddDbContext<PersonajesDbContext>(options =>
+    options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
